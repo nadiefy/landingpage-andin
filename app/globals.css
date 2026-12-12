@@ -2,19 +2,29 @@
 @import "tw-animate-css";
 
 @theme {
+  /*
+   * Font: variabel next/font di layout.tsx bernama --font-geist-sans, lalu
+   * dipetakan di sini. `font-display` sengaja diarahkan ke Geist juga, jadi
+   * judul dan isi memakai satu keluarga font. Kalau suatu saat ingin font
+   * judul berbeda, muat font-nya di layout.tsx dan ganti nilai di bawah.
+   */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
   --color-background: hsl(0, 0%, 0%);
-  --color-foreground: hsl(0, 0%, 12%);
   --color-primary: hsl(0, 0%, 95%);
   --color-primary-foreground: hsl(0, 0%, 12%);
   --color-accent-warm: #ec3237;
-}
 
-:root {
-  --background: 0 0% 0%;
-  --foreground: 0 0% 12%;
-  --primary: 0 0% 95%;
-  --primary-foreground: 0 0% 12%;
-  --accent-warm: 358 83% 56%;
+  /* Permukaan gelap (placeholder foto, lingkaran ikon CTA). */
+  --color-surface: hsl(0, 0%, 12%);
+
+  /*
+   * DEPRECATED: nilainya sama dengan --color-surface dan namanya menyesatkan
+   * (terbaca seperti warna teks). Dipertahankan sementara supaya komponen lain
+   * yang belum saya lihat tidak rusak. Ganti pemakaiannya ke `surface`, lalu hapus.
+   */
+  --color-foreground: hsl(0, 0%, 12%);
 }
 
 html {
@@ -24,5 +34,21 @@ html {
 body {
   background-color: var(--color-background);
   color: var(--color-primary);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Hormati preferensi "kurangi gerakan" dari sistem operasi pengunjung. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

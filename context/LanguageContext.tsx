@@ -1,59 +1,23 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 export type Language = 'id' | 'en';
 
-export function IndonesiaFlag({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`rounded-full shrink-0 ring-1 ring-black/15 overflow-hidden ${className}`}
-      aria-hidden="true"
-    >
-      <rect y="0" width="24" height="12" fill="#E31E24" />
-      <rect y="12" width="24" height="12" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
-export function USAFlag({ className = 'w-6 h-6' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`rounded-full shrink-0 ring-1 ring-black/15 overflow-hidden ${className}`}
-      aria-hidden="true"
-    >
-      <rect width="24" height="24" fill="#FFFFFF" />
-      {/* 7 Red Stripes */}
-      <rect y="0" width="24" height="2.2" fill="#B22234" />
-      <rect y="4.1" width="24" height="2" fill="#B22234" />
-      <rect y="7.9" width="24" height="2" fill="#B22234" />
-      <rect y="11.7" width="24" height="2" fill="#B22234" />
-      <rect y="15.5" width="24" height="2" fill="#B22234" />
-      <rect y="19.3" width="24" height="2" fill="#B22234" />
-      <rect y="22.5" width="24" height="1.5" fill="#B22234" />
-      {/* Blue Canton */}
-      <rect width="11" height="13" fill="#3C3B6E" />
-      {/* Stars */}
-      <circle cx="2.5" cy="3" r="0.8" fill="#FFFFFF" />
-      <circle cx="6" cy="3" r="0.8" fill="#FFFFFF" />
-      <circle cx="9.5" cy="3" r="0.8" fill="#FFFFFF" />
-      <circle cx="4.25" cy="6.5" r="0.8" fill="#FFFFFF" />
-      <circle cx="7.75" cy="6.5" r="0.8" fill="#FFFFFF" />
-      <circle cx="2.5" cy="10" r="0.8" fill="#FFFFFF" />
-      <circle cx="6" cy="10" r="0.8" fill="#FFFFFF" />
-      <circle cx="9.5" cy="10" r="0.8" fill="#FFFFFF" />
-    </svg>
-  );
-}
-
 export const translations = {
   id: {
+    meta: {
+      title: 'Andin Transport - Sewa Mobil Mewah Surabaya & Pengemudi Profesional',
+      description:
+        'Layanan rental mobil mewah dan pengemudi profesional di Surabaya. Toyota Alphard, HiAce Premio, Innova Zenix, Fortuner, dan Mercedes-Benz Sprinter.',
+    },
     nav: {
       services: 'Layanan',
       fleet: 'Armada',
@@ -63,8 +27,13 @@ export const translations = {
       menuOpen: 'Buka menu navigasi',
       menuClose: 'Tutup menu navigasi',
       langAria: 'Pilihan Bahasa',
-      switchToId: 'Ganti ke Bahasa Indonesia',
-      switchToEn: 'Switch to English',
+      // Nama aksesibel harus memuat teks yang terlihat ("ID" / "EN").
+      switchToId: 'ID – Bahasa Indonesia',
+      switchToEn: 'EN – English',
+      skipToContent: 'Lewati ke konten utama',
+      mainNavAria: 'Navigasi utama',
+      logoAria: 'Andin Transport, ke beranda',
+      mobileMenuAria: 'Menu navigasi',
     },
     hero: {
       headline: 'Armada Eksklusif. Pengemudi Profesional.',
@@ -99,6 +68,15 @@ export const translations = {
       nextImage: 'Foto berikutnya',
       seatsUnit: 'Kursi',
       reserveBtn: 'Pesan via WhatsApp',
+      newTab: '(membuka tab baru)',
+      carouselLabel: 'Koleksi armada kendaraan',
+      carouselRoledesc: 'carousel',
+      slideRoledesc: 'slide',
+      slideLabel: (index: number, total: number) => `Kendaraan ${index} dari ${total}`,
+      photoCounter: (index: number, total: number) => `Foto ${index} dari ${total}`,
+      photoGoTo: (index: number) => `Buka foto ${index}`,
+      imageAlt: (name: string, index: number, total: number) =>
+        total > 1 ? `${name}, foto ${index} dari ${total}` : name,
       waTemplate: (carName: string) =>
         `Halo, saya tertarik untuk menyewa ${carName}. Bisa info ketersediaan dan tarifnya?`,
       cars: {
@@ -160,6 +138,11 @@ export const translations = {
     },
   },
   en: {
+    meta: {
+      title: 'Andin Transport - Luxury Car Rental in Surabaya & Professional Chauffeurs',
+      description:
+        'Luxury car rental with professional chauffeurs in Surabaya. Toyota Alphard, HiAce Premio, Innova Zenix, Fortuner, and Mercedes-Benz Sprinter.',
+    },
     nav: {
       services: 'Services',
       fleet: 'Fleet',
@@ -169,8 +152,12 @@ export const translations = {
       menuOpen: 'Open navigation menu',
       menuClose: 'Close navigation menu',
       langAria: 'Language Selection',
-      switchToId: 'Switch to Indonesian',
-      switchToEn: 'Switch to English',
+      switchToId: 'ID – Bahasa Indonesia',
+      switchToEn: 'EN – English',
+      skipToContent: 'Skip to main content',
+      mainNavAria: 'Main navigation',
+      logoAria: 'Andin Transport, go to homepage',
+      mobileMenuAria: 'Navigation menu',
     },
     hero: {
       headline: 'Premium Fleet. Professional Chauffeurs.',
@@ -205,6 +192,15 @@ export const translations = {
       nextImage: 'Next image',
       seatsUnit: 'Seats',
       reserveBtn: 'Reserve via WhatsApp',
+      newTab: '(opens in a new tab)',
+      carouselLabel: 'Vehicle fleet',
+      carouselRoledesc: 'carousel',
+      slideRoledesc: 'slide',
+      slideLabel: (index: number, total: number) => `Vehicle ${index} of ${total}`,
+      photoCounter: (index: number, total: number) => `Photo ${index} of ${total}`,
+      photoGoTo: (index: number) => `Go to photo ${index}`,
+      imageAlt: (name: string, index: number, total: number) =>
+        total > 1 ? `${name}, photo ${index} of ${total}` : name,
       waTemplate: (carName: string) =>
         `Hello, I am interested in renting the ${carName}. Could you provide availability and rates?`,
       cars: {
@@ -270,12 +266,12 @@ export const translations = {
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: typeof translations['id'];
+  t: (typeof translations)['id'];
 }
 
 const LanguageContext = createContext<LanguageContextType>({
   language: 'id',
-  setLanguage: () => {},
+  setLanguage: () => { },
   t: translations.id,
 });
 
@@ -293,22 +289,30 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setLanguage = (lang: Language) => {
+  const t = translations[language];
+
+  // Sinkronkan <html lang>, <title>, dan meta description dengan bahasa aktif
+  // supaya screen reader memakai aksen yang benar dan tab browser ikut berganti.
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t.meta.title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', t.meta.description);
+  }, [language, t]);
+
+  const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
     try {
       localStorage.setItem('andin_lang', lang);
     } catch {
       // Ignore localStorage write errors
     }
-  };
+  }, []);
 
-  const t = translations[language];
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
 
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {

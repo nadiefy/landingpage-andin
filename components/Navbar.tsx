@@ -1,34 +1,144 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useLanguage, IndonesiaFlag, USAFlag } from '@/context/LanguageContext';
+import { useLanguage, type Language } from '@/context/LanguageContext';
+
+/* -------------------------------------------------------------------------- */
+/*  Language toggle: teks "ID" / "EN" (tanpa bendera)                          */
+/* -------------------------------------------------------------------------- */
+
+function LanguageToggle({ variant }: { variant: 'bar' | 'menu' }) {
+  const { language, setLanguage, t } = useLanguage();
+
+  const options: { code: Language; label: string; ariaLabel: string }[] = [
+    { code: 'id', label: 'ID', ariaLabel: t.nav.switchToId },
+    { code: 'en', label: 'EN', ariaLabel: t.nav.switchToEn },
+  ];
+
+  const isMenu = variant === 'menu';
+
+  return (
+    <div
+      role="group"
+      aria-label={t.nav.langAria}
+      className={
+        isMenu
+          ? 'flex items-center gap-1 rounded-full bg-white/10 p-1'
+          : 'flex items-center gap-0.5 rounded-full border border-primary/20 p-0.5'
+      }
+    >
+      {options.map(({ code, label, ariaLabel }) => {
+        const active = language === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            lang={code}
+            onClick={() => setLanguage(code)}
+            aria-pressed={active}
+            aria-label={ariaLabel}
+            className={`inline-flex items-center justify-center rounded-full font-semibold tracking-wide transition-colors transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black ${isMenu ? 'h-11 min-w-16 px-5 text-sm' : 'h-9 min-w-11 px-3 text-sm'
+              } ${active
+                ? 'bg-primary text-primary-foreground'
+                : 'text-primary hover:bg-white/10'
+              }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Navbar                                                                     */
+/* -------------------------------------------------------------------------- */
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { language, setLanguage, t } = useLanguage();
+  const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const closeMenu = useCallback((returnFocus = true) => {
+    setMobileMenuOpen(false);
+    if (returnFocus) toggleRef.current?.focus();
   }, []);
 
   useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Menu mobile sebagai dialog modal: kunci scroll, fokus masuk, fokus terjebak,
+  // Escape menutup, dan otomatis menutup bila layar melebar ke desktop.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const raf = requestAnimationFrame(() => {
+      dialogRef.current?.querySelector<HTMLElement>('button, a[href]')?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        closeMenu(true);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+
+      const dialog = dialogRef.current;
+      const toggle = toggleRef.current;
+      if (!dialog || !toggle) return;
+
+      // Tombol hamburger/X tetap terlihat di atas overlay, jadi ikut dalam siklus fokus.
+      const items = [
+        toggle,
+        ...Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (!active || !items.includes(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleBreakpoint = (e: MediaQueryListEvent) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    mq.addEventListener('change', handleBreakpoint);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      mq.removeEventListener('change', handleBreakpoint);
+    };
+  }, [mobileMenuOpen, closeMenu]);
 
   const navLinks = [
     { name: t.nav.services, href: '#services' },
@@ -39,168 +149,141 @@ export function Navbar() {
 
   return (
     <>
-      <div className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pointer-events-none">
+      {/* Skip link: muncul saat difokus dengan keyboard. Target: id="main-content" di <main> pada page.tsx */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black"
+      >
+        {t.nav.skipToContent}
+      </a>
+
+      <div className="pointer-events-none fixed left-0 right-0 top-6 z-50 flex justify-center px-4 sm:px-6">
         <motion.header
-          className={`w-full max-w-7xl rounded-full transition-all duration-300 pointer-events-auto ${scrolled ? 'bg-black/40 backdrop-blur-[10px] border border-primary/10 py-3 px-5 sm:px-6' : 'bg-transparent py-4 px-5 sm:px-6'
+          className={`pointer-events-auto w-full max-w-7xl rounded-full transition-all duration-300 ${scrolled
+              ? 'border border-white/10 bg-black/45 px-5 py-3 backdrop-blur-[15px] backdrop-saturate-[1.15] sm:px-6'
+              : 'bg-transparent px-5 py-4 sm:px-6'
             }`}
-          initial={{ y: -100, opacity: 0 }}
+          initial={reduceMotion ? false : { y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="flex items-center justify-between relative">
-            {/* Logo */}
-            <Link href="/" className="flex items-center z-50 overflow-visible shrink-0" aria-label="Andin Transport Home">
+          <div className="relative flex items-center justify-between">
+            {/* Logo: nama aksesibel ada di link, gambar dekoratif */}
+            <Link
+              href="/"
+              className="z-50 flex shrink-0 items-center overflow-visible rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              aria-label={t.nav.logoAria}
+            >
               <Image
                 src="/assets/pic/andinlogo-removebg.png"
-                alt="Logo Andin Transport"
+                alt=""
                 width={400}
                 height={120}
-                className="h-8 md:h-10 w-auto object-contain scale-[1.2] md:scale-[1.3] origin-left"
+                className="h-8 w-auto origin-left scale-[1.2] object-contain md:h-10 md:scale-[1.3]"
                 priority
               />
             </Link>
 
-            {/* Desktop Nav - Center-locked to guarantee zero layout shift */}
-            <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+            {/* Desktop nav: dikunci di tengah supaya tidak ada layout shift */}
+            <nav
+              aria-label={t.nav.mainNavAria}
+              className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex"
+            >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="px-4 py-2 text-sm font-medium text-primary/80 hover:text-primary transition-colors relative group"
+                  className="group relative rounded-full px-4 py-2 text-sm font-medium text-primary transition-colors focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
                 >
                   <span className="relative z-10">{link.name}</span>
-                  <span className="absolute inset-0 rounded-full bg-primary/10 scale-50 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 ease-out"></span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 scale-50 rounded-full bg-primary/10 opacity-0 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-100"
+                  />
                 </Link>
               ))}
             </nav>
 
-            {/* Right Controls: Seamless Language Switch & Fixed-Width CTA & Mobile Toggle */}
-            <div className="flex items-center gap-3 shrink-0">
-              {/* Seamless Language Toggle (Integrated directly into Navbar Glassmorphism) */}
-              <div
-                role="group"
-                aria-label={t.nav.langAria}
-                className="hidden sm:flex items-center gap-1 shrink-0"
-              >
-                <button
-                  type="button"
-                  onClick={() => setLanguage('id')}
-                  aria-pressed={language === 'id'}
-                  aria-label={t.nav.switchToId}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform transition-opacity transition-colors duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 shrink-0 ${
-                    language === 'id'
-                      ? 'bg-white/20 ring-1 ring-white/30 shadow-sm'
-                      : 'opacity-60 hover:opacity-100 hover:bg-white/10'
-                  }`}
-                >
-                  <IndonesiaFlag className="w-6 h-6" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLanguage('en')}
-                  aria-pressed={language === 'en'}
-                  aria-label={t.nav.switchToEn}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform transition-opacity transition-colors duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 shrink-0 ${
-                    language === 'en'
-                      ? 'bg-white/20 ring-1 ring-white/30 shadow-sm'
-                      : 'opacity-60 hover:opacity-100 hover:bg-white/10'
-                  }`}
-                >
-                  <USAFlag className="w-6 h-6" />
-                </button>
+            {/* Kontrol kanan: toggle bahasa, CTA, hamburger */}
+            <div className="flex shrink-0 items-center gap-3">
+              <div className="hidden shrink-0 sm:block">
+                <LanguageToggle variant="bar" />
               </div>
 
-              {/* Primary CTA: Centered content with fixed width (w-[164px]) */}
               <Link
                 href="#contact"
-                className={`hidden md:flex items-center justify-center gap-2.5 w-[164px] py-2 rounded-full text-sm font-medium transition-colors transition-transform duration-200 active:scale-[0.96] shrink-0 ${
-                  scrolled ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                }`}
+                className="hidden w-[164px] shrink-0 items-center justify-center gap-2.5 rounded-full bg-primary py-2 text-sm font-medium text-primary-foreground transition-colors transition-transform duration-200 hover:bg-primary/90 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black md:flex"
               >
                 <span>{t.nav.bookNow}</span>
-                <span className="w-5 h-5 rounded-full bg-foreground flex items-center justify-center text-primary shrink-0">
-                  <ArrowUpRight className="w-3 h-3" />
+                <span
+                  aria-hidden="true"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface text-primary"
+                >
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </Link>
 
-              {/* Mobile Menu Toggle Button */}
               <button
-                className="md:hidden p-2 text-primary z-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 active:scale-[0.96] transition-transform"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                ref={toggleRef}
+                type="button"
+                className="z-50 flex h-11 w-11 items-center justify-center rounded-full text-primary transition-transform active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 md:hidden"
+                onClick={() => (mobileMenuOpen ? closeMenu(true) : setMobileMenuOpen(true))}
                 aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
                 aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? (
+                  <X className="h-6 w-6" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-6 w-6" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
         </motion.header>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* Menu mobile (dialog modal) */}
       <AnimatePresence initial={false}>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            ref={dialogRef}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.mobileMenuAria}
+            initial={reduceMotion ? false : { opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6"
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
+            transition={{ duration: reduceMotion ? 0 : 0.25 }}
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/95 p-6 backdrop-blur-2xl"
           >
-            {/* Mobile Language Switcher (Clean & seamless) */}
-            <div
-              role="group"
-              aria-label={t.nav.langAria}
-              className="flex items-center gap-1 bg-white/[0.08] rounded-full p-1 text-xs mb-8"
-            >
-              <button
-                type="button"
-                onClick={() => setLanguage('id')}
-                aria-pressed={language === 'id'}
-                aria-label={t.nav.switchToId}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors transition-transform duration-150 active:scale-[0.96] ${
-                  language === 'id'
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                <IndonesiaFlag className="w-5 h-5" />
-                <span>Indonesia</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLanguage('en')}
-                aria-pressed={language === 'en'}
-                aria-label={t.nav.switchToEn}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors transition-transform duration-150 active:scale-[0.96] ${
-                  language === 'en'
-                    ? 'bg-white text-black font-semibold shadow-sm'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                <USAFlag className="w-5 h-5" />
-                <span>English</span>
-              </button>
+            <div className="mb-8">
+              <LanguageToggle variant="menu" />
             </div>
 
-            <nav className="flex flex-col items-center gap-7 text-center">
+            <nav aria-label={t.nav.mainNavAria} className="flex flex-col items-center gap-5 text-center">
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-2xl font-display font-medium text-primary/80 hover:text-primary transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-full px-5 py-2 font-display text-2xl font-medium text-primary/80 transition-colors hover:text-primary focus-visible:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
+                  onClick={() => closeMenu(false)}
                 >
                   {link.name}
                 </Link>
               ))}
               <Link
                 href="#contact"
-                className="mt-6 flex items-center gap-3 pl-8 pr-3 py-3 rounded-full text-base font-medium bg-primary text-primary-foreground active:scale-[0.96] transition-transform"
-                onClick={() => setMobileMenuOpen(false)}
+                className="mt-6 flex items-center gap-3 rounded-full bg-primary py-3 pl-8 pr-3 text-base font-medium text-primary-foreground transition-transform active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                onClick={() => closeMenu(false)}
               >
                 {t.nav.bookNow}
-                <span className="w-7 h-7 rounded-full bg-foreground flex items-center justify-center text-primary">
-                  <ArrowUpRight className="w-4 h-4" />
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-surface text-primary"
+                >
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </Link>
             </nav>
