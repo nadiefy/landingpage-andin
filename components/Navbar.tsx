@@ -166,7 +166,7 @@ export function Navbar() {
         <motion.header
           className={`pointer-events-auto w-full max-w-7xl rounded-full transition-all duration-300 ${
             scrolled
-              ? 'border border-white/[0.103] bg-[linear-gradient(180deg,rgba(255,255,255,0.023)_0%,rgba(0,0,0,0.10)_100%)] px-5 py-3 backdrop-blur-[4px] backdrop-saturate-[1.85] backdrop-brightness-[1.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.068),inset_0_-1px_0_rgba(255,255,255,0.05),0_12px_32px_rgba(0,0,0,0.38)] sm:px-6'
+              ? 'border border-white/[0.111] bg-[linear-gradient(180deg,rgba(255,255,255,0.027)_0%,rgba(0,0,0,0.14)_100%)] px-5 py-3 backdrop-blur-[10px] backdrop-saturate-[1.85] backdrop-brightness-[1.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.081),inset_0_-1px_0_rgba(255,255,255,0.05),0_12px_32px_rgba(0,0,0,0.38)] sm:px-6'
               : 'border border-transparent bg-transparent px-5 py-4 sm:px-6'
           }`}
           initial={reduceMotion ? false : { y: -100, opacity: 0 }}

@@ -76,7 +76,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .logo-marquee-track {
-    animation: logo-marquee 24s linear infinite;
+    animation: logo-marquee 45s linear infinite;
   }
 }
 
