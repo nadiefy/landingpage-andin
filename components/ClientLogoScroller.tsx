@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 interface ClientLogo {
   src: string;
@@ -14,14 +15,14 @@ interface ClientLogo {
 
 const CLIENT_LOGOS: readonly ClientLogo[] = [
   {
-    src: '/assets/pic/logos/ptfi-white.png',
+    src: assetUrl('/assets/pic/logos/ptfi-white.png'),
     alt: 'PT Freeport Indonesia',
     width: 457,
     height: 52,
     sizeClass: 'h-6 sm:h-7',
   },
   {
-    src: '/assets/pic/logos/fcx-footer.svg',
+    src: assetUrl('/assets/pic/logos/fcx-footer.svg'),
     alt: 'Freeport-McMoRan',
     width: 338,
     height: 40,
@@ -29,7 +30,7 @@ const CLIENT_LOGOS: readonly ClientLogo[] = [
     hoverClass: 'hover:drop-shadow-[0_0_10px_rgba(0,119,182,0.45)]',
   },
   {
-    src: '/assets/pic/logos/ptsmelting-footer.webp',
+    src: assetUrl('/assets/pic/logos/ptsmelting-footer.webp'),
     alt: 'PT Smelting Gresik Copper Smelter & Refinery',
     width: 326,
     height: 68,

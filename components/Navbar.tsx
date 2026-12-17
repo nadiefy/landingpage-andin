@@ -7,6 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { useLanguage, type Language } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 function LanguageToggleBar() {
   const { language, setLanguage, t } = useLanguage();
@@ -180,7 +181,7 @@ export function Navbar() {
               aria-label={t.nav.logoAria}
             >
               <Image
-                src="/assets/pic/andinlogo-removebg.png"
+                src={assetUrl('/assets/pic/andinlogo-removebg.png')}
                 alt=""
                 width={400}
                 height={120}

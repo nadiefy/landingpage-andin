@@ -53,6 +53,13 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'pub-55c266dc66fd4a1d97eaf7af69630ac7.r2.dev',
+        port: '',
+        pathname: '/assets/**',
+        search: '',
+      },
     ],
   },
   transpilePackages: ['motion'],

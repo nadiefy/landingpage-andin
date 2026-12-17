@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 type FleetImage = {
   src: string;
@@ -39,8 +40,8 @@ const fleet: FleetCar[] = [
     luggage: '3 large suitcases',
     amenities: ['Reclining captain seats', 'Climate zones', 'Privacy curtains'],
     images: [
-      { src: '/assets/pic/fleet-section/alphard-1.jpg' },
-      { src: '/assets/pic/fleet-section/alphard-2.JPG' },
+      { src: assetUrl('/assets/pic/fleet-section/alphard-1.webp') },
+      { src: assetUrl('/assets/pic/fleet-section/alphard-2.webp') },
     ],
   },
   {
@@ -51,8 +52,8 @@ const fleet: FleetCar[] = [
     luggage: '6 large suitcases',
     amenities: ['Individual AC vents', 'USB ports', 'Wide aisle'],
     images: [
-      { src: '/assets/pic/fleet-section/hiace-1.jpg' },
-      { src: '/assets/pic/fleet-section/hiace-2.jpg' },
+      { src: assetUrl('/assets/pic/fleet-section/hiace-1.webp') },
+      { src: assetUrl('/assets/pic/fleet-section/hiace-2.webp') },
     ],
   },
   {
@@ -64,8 +65,8 @@ const fleet: FleetCar[] = [
     amenities: ['Leather interior', 'Rear AC', 'Quiet cabin'],
     images: [
       // Mobil ada di bagian bawah frame: geser fokus crop ke bawah.
-      { src: '/assets/pic/fleet-section/innova-1.jpg', position: 'center 85%' },
-      { src: '/assets/pic/fleet-section/innova-2.jpg' },
+      { src: assetUrl('/assets/pic/fleet-section/innova-1.webp'), position: 'center 85%' },
+      { src: assetUrl('/assets/pic/fleet-section/innova-2.webp') },
     ],
   },
   {
@@ -76,8 +77,8 @@ const fleet: FleetCar[] = [
     luggage: '4 large suitcases',
     amenities: ['4x4 capability', 'JBL sound system', 'Ventilated seats'],
     images: [
-      { src: '/assets/pic/fleet-section/fortuner-1.jpg' },
-      { src: '/assets/pic/fleet-section/fortuner-2.JPG' },
+      { src: assetUrl('/assets/pic/fleet-section/fortuner-1.webp') },
+      { src: assetUrl('/assets/pic/fleet-section/fortuner-2.webp') },
     ],
   },
   {
@@ -88,8 +89,8 @@ const fleet: FleetCar[] = [
     luggage: '5 large suitcases',
     amenities: ['Captain chair leather seats', 'Rear climate control', 'USB-C ports'],
     images: [
-      { src: '/assets/pic/fleet-section/sprinter-1.JPG' },
-      { src: '/assets/pic/fleet-section/sprinter-2.JPG' },
+      { src: assetUrl('/assets/pic/fleet-section/sprinter-1.webp') },
+      { src: assetUrl('/assets/pic/fleet-section/sprinter-2.webp') },
     ],
   },
 ];

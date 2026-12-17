@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 interface FooterLink {
   title: string;
@@ -57,7 +58,7 @@ export function Footer() {
         <AnimatedContainer className="space-y-4">
           <div className="flex items-center gap-2 overflow-visible">
             <Image
-              src="/assets/pic/andinlogo-removebg.png"
+              src={assetUrl('/assets/pic/andinlogo-removebg.png')}
               alt="Logo Andin Transport"
               width={400}
               height={120}

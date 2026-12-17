@@ -4,11 +4,12 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 const SERVICE_IMAGES = [
-  "/assets/pic/services-section/scheduling.jpg",
-  "/assets/pic/services-section/chauffeur.jpg",
-  "/assets/pic/services-section/support.jpg"
+  assetUrl("/assets/pic/services-section/scheduling.webp"),
+  assetUrl("/assets/pic/services-section/chauffeur.webp"),
+  assetUrl("/assets/pic/services-section/support.webp")
 ];
 
 function ImageCard({ service, image }: { service: { title: string; desc: string }; image: string }) {

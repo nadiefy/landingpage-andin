@@ -5,6 +5,7 @@ import { ArrowRight } from '@phosphor-icons/react';
 import { useRef } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import { assetUrl } from '@/lib/assets';
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -42,7 +43,7 @@ export function Hero() {
           playsInline
           className="w-full h-full object-cover"
         >
-          <source src="/assets/vids/hero-vids.mp4" type="video/mp4" />
+          <source src={assetUrl('/assets/vids/hero-vids.mp4')} type="video/mp4" />
         </video>
       </motion.div>
 
