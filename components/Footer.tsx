@@ -43,7 +43,7 @@ export function Footer() {
       links: [
         { title: 'Facebook', href: '#', icon: Facebook },
         { title: 'Instagram', href: '#', icon: Instagram },
-        { title: 'Youtube', href: '#', icon: Youtube },
+        { title: 'YouTube', href: '#', icon: Youtube },
         { title: 'LinkedIn', href: '#', icon: Linkedin },
       ],
     },

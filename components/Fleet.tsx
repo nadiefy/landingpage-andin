@@ -244,7 +244,7 @@ function CarCard({ car, index, total }: { car: FleetCar; index: number; total: n
           target="_blank"
           rel="noopener noreferrer"
           className="group/btn flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-black transition-all duration-200 hover:bg-zinc-200 hover:shadow-lg hover:shadow-white/5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-          aria-label={`${t.fleet.reserveBtn} - ${car.name} ${t.fleet.newTab}`}
+          aria-label={`${t.fleet.reserveBtn} — ${car.name} ${t.fleet.newTab}`}
         >
           <WhatsappLogo
             className="h-5 w-5 transition-transform group-hover/btn:scale-110"

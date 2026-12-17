@@ -5,13 +5,10 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { useLanguage, type Language } from '@/context/LanguageContext';
 
-/* -------------------------------------------------------------------------- */
-/*  Language toggle: teks "ID" / "EN" (tanpa bendera)                          */
-/* -------------------------------------------------------------------------- */
-
-function LanguageToggle({ variant }: { variant: 'bar' | 'menu' }) {
+function LanguageToggleBar() {
   const { language, setLanguage, t } = useLanguage();
 
   const options: { code: Language; label: string; ariaLabel: string }[] = [
@@ -19,17 +16,11 @@ function LanguageToggle({ variant }: { variant: 'bar' | 'menu' }) {
     { code: 'en', label: 'EN', ariaLabel: t.nav.switchToEn },
   ];
 
-  const isMenu = variant === 'menu';
-
   return (
     <div
       role="group"
       aria-label={t.nav.langAria}
-      className={
-        isMenu
-          ? 'flex items-center gap-1 rounded-full bg-white/10 p-1'
-          : 'flex items-center gap-0.5 rounded-full border border-primary/20 p-0.5'
-      }
+      className="flex items-center gap-0.5 rounded-full border border-primary/20 p-0.5"
     >
       {options.map(({ code, label, ariaLabel }) => {
         const active = language === code;
@@ -41,11 +32,11 @@ function LanguageToggle({ variant }: { variant: 'bar' | 'menu' }) {
             onClick={() => setLanguage(code)}
             aria-pressed={active}
             aria-label={ariaLabel}
-            className={`inline-flex items-center justify-center rounded-full font-semibold tracking-wide transition-colors transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black ${isMenu ? 'h-11 min-w-16 px-5 text-sm' : 'h-9 min-w-11 px-3 text-sm'
-              } ${active
+            className={`inline-flex h-9 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold tracking-wide transition-colors transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+              active
                 ? 'bg-primary text-primary-foreground'
                 : 'text-primary hover:bg-white/10'
-              }`}
+            }`}
           >
             {label}
           </button>
@@ -62,7 +53,7 @@ function LanguageToggle({ variant }: { variant: 'bar' | 'menu' }) {
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { t } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const reduceMotion = useReducedMotion();
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -89,7 +80,11 @@ export function Navbar() {
     document.body.style.overflow = 'hidden';
 
     const raf = requestAnimationFrame(() => {
-      dialogRef.current?.querySelector<HTMLElement>('button, a[href]')?.focus();
+      dialogRef.current
+        ?.querySelector<HTMLElement>(
+          'button:not([disabled]):not([tabindex="-1"]), [role="radio"][tabindex="0"], a[href]'
+        )
+        ?.focus();
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -106,7 +101,11 @@ export function Navbar() {
       // Tombol hamburger/X tetap terlihat di atas overlay, jadi ikut dalam siklus fokus.
       const items = [
         toggle,
-        ...Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')),
+        ...Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]):not([tabindex="-1"]), [role="radio"][tabindex="0"]'
+          )
+        ),
       ];
       const first = items[0];
       const last = items[items.length - 1];
@@ -147,6 +146,11 @@ export function Navbar() {
     { name: t.nav.contact, href: '#contact' },
   ];
 
+  const langOptions = [
+    { value: 'id' as const, label: 'ID', 'aria-label': t.nav.switchToId },
+    { value: 'en' as const, label: 'EN', 'aria-label': t.nav.switchToEn },
+  ];
+
   return (
     <>
       {/* Skip link: muncul saat difokus dengan keyboard. Target: id="main-content" di <main> pada page.tsx */}
@@ -159,10 +163,11 @@ export function Navbar() {
 
       <div className="pointer-events-none fixed left-0 right-0 top-6 z-50 flex justify-center px-4 sm:px-6">
         <motion.header
-          className={`pointer-events-auto w-full max-w-7xl rounded-full transition-all duration-300 ${scrolled
-              ? 'border border-white/10 bg-black/45 px-5 py-3 backdrop-blur-[15px] backdrop-saturate-[1.15] sm:px-6'
-              : 'bg-transparent px-5 py-4 sm:px-6'
-            }`}
+          className={`pointer-events-auto w-full max-w-7xl rounded-full transition-all duration-300 ${
+            scrolled
+              ? 'border border-white/[0.103] bg-[linear-gradient(180deg,rgba(255,255,255,0.023)_0%,rgba(0,0,0,0.10)_100%)] px-5 py-3 backdrop-blur-[4px] backdrop-saturate-[1.85] backdrop-brightness-[1.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.068),inset_0_-1px_0_rgba(255,255,255,0.05),0_12px_32px_rgba(0,0,0,0.38)] sm:px-6'
+              : 'border border-transparent bg-transparent px-5 py-4 sm:px-6'
+          }`}
           initial={reduceMotion ? false : { y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -207,7 +212,7 @@ export function Navbar() {
             {/* Kontrol kanan: toggle bahasa, CTA, hamburger */}
             <div className="flex shrink-0 items-center gap-3">
               <div className="hidden shrink-0 sm:block">
-                <LanguageToggle variant="bar" />
+                <LanguageToggleBar />
               </div>
 
               <Link
@@ -223,21 +228,25 @@ export function Navbar() {
                 </span>
               </Link>
 
-              <button
+              <GlassButton
                 ref={toggleRef}
-                type="button"
-                className="z-50 flex h-11 w-11 items-center justify-center rounded-full text-primary transition-transform active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 md:hidden"
-                onClick={() => (mobileMenuOpen ? closeMenu(true) : setMobileMenuOpen(true))}
+                size="md"
+                material="clear"
+                className="z-50 w-10 !px-0 md:hidden"
+                icon={
+                  mobileMenuOpen ? (
+                    <X aria-hidden="true" />
+                  ) : (
+                    <Menu aria-hidden="true" />
+                  )
+                }
+                onClick={() =>
+                  mobileMenuOpen ? closeMenu(true) : setMobileMenuOpen(true)
+                }
                 aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-menu"
-              >
-                {mobileMenuOpen ? (
-                  <X className="h-6 w-6" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-6 w-6" aria-hidden="true" />
-                )}
-              </button>
+              />
             </div>
           </div>
         </motion.header>
@@ -256,13 +265,24 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
             transition={{ duration: reduceMotion ? 0 : 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/95 p-6 backdrop-blur-2xl"
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/90 p-6 backdrop-blur-2xl"
           >
             <div className="mb-8">
-              <LanguageToggle variant="menu" />
+              <GlassTabs<Language>
+                aria-label={t.nav.langAria}
+                size="lg"
+                value={language}
+                onValueChange={setLanguage}
+                className="border border-white/12 bg-neutral-900"
+                highlightClassName="bg-neutral-700"
+                options={langOptions}
+              />
             </div>
 
-            <nav aria-label={t.nav.mainNavAria} className="flex flex-col items-center gap-5 text-center">
+            <nav
+              aria-label={t.nav.mainNavAria}
+              className="flex flex-col items-center gap-5 text-center"
+            >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -273,19 +293,17 @@ export function Navbar() {
                   {link.name}
                 </Link>
               ))}
-              <Link
-                href="#contact"
-                className="mt-6 flex items-center gap-3 rounded-full bg-primary py-3 pl-8 pr-3 text-base font-medium text-primary-foreground transition-transform active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                onClick={() => closeMenu(false)}
+              <GlassButton
+                asChild
+                size="lg"
+                material="tinted"
+                icon={<ArrowUpRight aria-hidden="true" />}
+                className="mt-6 bg-primary text-primary-foreground"
               >
-                {t.nav.bookNow}
-                <span
-                  aria-hidden="true"
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-surface text-primary"
-                >
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </Link>
+                <Link href="#contact" onClick={() => closeMenu(false)}>
+                  {t.nav.bookNow}
+                </Link>
+              </GlassButton>
             </nav>
           </motion.div>
         )}

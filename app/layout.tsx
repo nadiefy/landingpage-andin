@@ -12,13 +12,14 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: 'Andin Transport - Sewa Mobil Mewah Surabaya & Pengemudi Profesional',
-  description: 'Layanan rental mobil mewah dan pengemudi profesional di Surabaya. Toyota Alphard, HiAce Premio, Innova Zenix, Fortuner, dan Mercedes-Benz Sprinter.',
+  title: 'Andin Transport — Sewa mobil mewah dan pengemudi di Surabaya',
+  description:
+    'Sewa mobil mewah dengan pengemudi berpengalaman di Surabaya. Tersedia Toyota Alphard, HiAce Premio, Innova Zenix, Fortuner, dan Mercedes-Benz Sprinter.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={geist.variable}>
+    <html lang="id" className={`${geist.variable} dark`}>
       <body className="antialiased selection:bg-accent-warm selection:text-white" suppressHydrationWarning>
         <LanguageProvider>{children}</LanguageProvider>
       </body>

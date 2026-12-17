@@ -143,6 +143,7 @@ export function CTA() {
             className="relative w-full h-[400px] lg:h-[600px] rounded-3xl overflow-hidden border border-white/10"
           >
             <iframe
+              title={t.cta.mapTitle}
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3957.280010266478!2d112.75710207456717!3d-7.322411992685765!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7fb1e6228d4c5%3A0xd0fc74b45774c6f!2sAndin%20Transport%20-%20PT.%20Amena%20Safeeya%20Sejahtera!5e0!3m2!1sen!2sid!4v1775239730275!5m2!1sen!2sid"
               width="100%"
               height="100%"

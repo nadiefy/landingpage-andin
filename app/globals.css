@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /*
    * Font: variabel next/font di layout.tsx bernama --font-geist-sans, lalu
@@ -51,4 +53,34 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .logo-marquee-track {
+    animation: none !important;
+  }
+}
+
+@keyframes logo-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.logo-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-marquee-track {
+    animation: logo-marquee 24s linear infinite;
+  }
+}
+
+.logo-marquee-wrap:hover .logo-marquee-track,
+.logo-marquee-wrap:focus-within .logo-marquee-track {
+  animation-play-state: paused;
 }
